@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>출석체크 앱</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, #f5f5f7, #e8ecf1);
+      color: #1d1d1f;
+    }
+
+    .app {
+      max-width: 900px;
+      margin: auto;
+      padding: 32px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 34px;
+      margin-bottom: 28px;
+      letter-spacing: -0.04em;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.85);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+
+    .card p {
+      font-size: 14px;
+      color: #6e6e73;
+      margin-bottom: 8px;
+    }
+
+    .card span {
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 15px 18px;
+      border-radius: 18px;
+      font-size: 16px;
+      background: rgba(255,255,255,0.9);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+    }
+
+    button {
+      border: none;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: #0071e3;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #0077ed;
+      transform: scale(1.03);
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    .student-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px;
+      margin-bottom: 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.9);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+      transition: 0.2s;
+    }
+
+    .student-item:hover {
+      transform: translateY(-2px);
+    }
+
+    .present {
+      border-left: 7px solid #34c759;
+    }
+
+    .late {
+      border-left: 7px solid #ff9f0a;
+    }
+
+    .absent {
+      border-left: 7px solid #ff3b30;
+    }
+
+    select {
+      border: none;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #f5f5f7;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .delete-btn {
+      margin-left: 8px;
+      background: #ff3b30;
+    }
+
+    .attendance-status {
+      margin-top: 32px;
+    }
+
+    .attendance-status h2 {
+      font-size: 24px;
+      margin-bottom: 16px;
+      letter-spacing: -0.03em;
+    }
+
+    .status-boxes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .status-box {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+
+    .status-box strong {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 17px;
+    }
+
+    .status-box li {
+      padding: 9px 12px;
+      margin-bottom: 7px;
+      border-radius: 12px;
+      background: #f5f5f7;
+      font-size: 15px;
+    }
+
+    .empty {
+      color: #9ca3af;
+    }
+
+    @media (max-width: 700px) {
+      .summary,
+      .status-boxes {
+        grid-template-columns: 1fr;
+      }
+
+      .input-area {
+        flex-direction: column;
+      }
+
+      .student-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>출석체크</h1>
+
+    <div class="summary">
+      <div class="card">
+        <p>전체</p>
+        <span id="totalCount">0</span>
+      </div>
+      <div class="card">
+        <p>출석</p>
+        <span id="presentCount">0</span>
+      </div>
+      <div class="card">
+        <p>지각</p>
+        <span id="lateCount">0</span>
+      </div>
+      <div class="card">
+        <p>결석</p>
+        <span id="absentCount">0</span>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="nameInput" placeholder="학생 이름을 입력하세요" />
+      <button onclick="addStudent()">추가</button>
+    </div>
+
+    <ul id="studentList"></ul>
+
+    <section class="attendance-status">
+      <h2>출석 명단 현황</h2>
+
+      <div class="status-boxes">
+        <div class="status-box">
+          <strong>출석자</strong>
+          <ul id="presentList"></ul>
+        </div>
+
+        <div class="status-box">
+          <strong>지각자</strong>
+          <ul id="lateList"></ul>
+        </div>
+
+        <div class="status-box">
+          <strong>결석자</strong>
+          <ul id="absentList"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const studentList = document.getElementById("studentList");
+    const nameInput = document.getElementById("nameInput");
+
+    const totalCount = document.getElementById("totalCount");
+    const presentCount = document.getElementById("presentCount");
+    const lateCount = document.getElementById("lateCount");
+    const absentCount = document.getElementById("absentCount");
+
+    const presentList = document.getElementById("presentList");
+    const lateList = document.getElementById("lateList");
+    const absentList = document.getElementById("absentList");
+
+    function addStudent() {
+      const name = nameInput.value.trim();
+
+      if (name === "") {
+        alert("학생 이름을 입력하세요.");
+        return;
+      }
+
+      const li = document.createElement("li");
+      li.className = "student-item absent";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = name;
+
+      const rightArea = document.createElement("div");
+
+      const statusSelect = document.createElement("select");
+      statusSelect.innerHTML = `
+        <option value="present">출석</option>
+        <option value="late">지각</option>
+        <option value="absent" selected>결석</option>
+      `;
+
+      statusSelect.onchange = function () {
+        li.className = "student-item " + statusSelect.value;
+        updateSummary();
+      };
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "삭제";
+      deleteButton.className = "delete-btn";
+
+      deleteButton.onclick = function () {
+        li.remove();
+        updateSummary();
+      };
+
+      rightArea.appendChild(statusSelect);
+      rightArea.appendChild(deleteButton);
+
+      li.appendChild(nameSpan);
+      li.appendChild(rightArea);
+
+      studentList.appendChild(li);
+
+      nameInput.value = "";
+      nameInput.focus();
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const students = document.querySelectorAll(".student-item");
+
+      let present = 0;
+      let late = 0;
+      let absent = 0;
+
+      const presentNames = [];
+      const lateNames = [];
+      const absentNames = [];
+
+      students.forEach(student => {
+        const name = student.querySelector("span").textContent;
+
+        if (student.classList.contains("present")) {
+          present++;
+          presentNames.push(name);
+        }
+
+        if (student.classList.contains("late")) {
+          late++;
+          lateNames.push(name);
+        }
+
+        if (student.classList.contains("absent")) {
+          absent++;
+          absentNames.push(name);
+        }
+      });
+
+      totalCount.textContent = students.length;
+      presentCount.textContent = present;
+      lateCount.textContent = late;
+      absentCount.textContent = absent;
+
+      renderList(presentList, presentNames);
+      renderList(lateList, lateNames);
+      renderList(absentList, absentNames);
+    }
+
+    function renderList(target, names) {
+      if (names.length === 0) {
+        target.innerHTML = `<li class="empty">명단 없음</li>`;
+        return;
+      }
+
+      target.innerHTML = names.map(name => `<li>${name}</li>`).join("");
+    }
+
+    nameInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        addStudent();
+      }
+    });
+
+    updateSummary();
+  </script>
+</body>
+</html>
